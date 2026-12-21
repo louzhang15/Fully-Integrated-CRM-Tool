@@ -1,139 +1,75 @@
-# La Centrale Agricole — Fully-Integrated CRM Tool
+![CRM Outreach Tool](docs/thumbnail.png)
 
-A comprehensive, AI-powered CRM platform designed for urban agriculture organizations to manage sales outreach, contact enrichment, email campaigns, and booking confirmations.
+# CRM Outreach Tool
 
-## Project Overview
+An outreach CRM built for La Centrale Agricole, an urban agriculture organization in Montréal. It finds prospects, drafts a personalized message for each one with Google Gemini, sends the email, and tracks every contact from first message to confirmed visit.
 
-This is a **Next.js-based CRM application** built with **TypeScript** (94.8%), CSS (5%), and JavaScript (0.2%). It integrates multiple third-party APIs to streamline contact management and automated outreach workflows.
+## Demo
 
-### Key Features
+![Demo](docs/demo.gif)
 
-- **Contact Management**: Store and organize prospects across multiple audience segments (Corporate, Schools, Institutions & Media)
-- **AI-Powered Email Generation**: Automatically generate personalized outreach messages using Google Gemini
-- **Contact Enrichment**: Enrich LinkedIn profiles with company details and email addresses via Apollo.io
-- **Email Campaign Management**: Send professional outreach emails via Resend
-- **Google Sheets Integration**: Sync contacts and track campaign status across multiple pipeline tabs
-- **Booking Management**: Handle visit booking confirmations and automated responses
-- **Demo Mode**: Test email functionality without sending to real recipients
+[Watch the full 49 second video](docs/demo.mp4). The demo runs on the seed data that ships with the app, with no API keys set.
 
-## Technology Stack
+## Features
 
-- **Frontend**: React 19, Next.js 16, Tailwind CSS
-- **Backend**: Next.js API Routes
-- **AI/ML**: Google Gemini API
-- **Integrations**:
-  - Apollo.io (Contact discovery & enrichment)
-  - Resend (Email delivery)
-  - Google Sheets API (Data storage & pipeline management)
-  - Google GenAI (Message generation)
+- **Campaigns** for 3 audience segments: corporate, schools, and institutions and media. Each campaign has a contact limit, a target geography and its own message template.
+- **AI message generation** with Gemini 2.0 Flash. The template is rewritten for each contact from their name, role and organization.
+- **Contact discovery and enrichment** through Apollo.io, plus CSV import and export.
+- **Contact lookup** that turns a LinkedIn profile into an email address and a ready-to-send message.
+- **Email sending** through Resend, with a demo mode that redirects every email to a test inbox.
+- **Pipeline tracking** across 6 statuses: to contact, sent, in discussion, confirmed, refused, do not contact.
+- **Google Sheets sync** so the team can follow the pipeline without opening the app.
+- **Reservations** page that reads visit requests from a Google Form sheet and sends confirmation or refusal emails.
 
-## Project Structure
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
+| Backend | Next.js API routes |
+| AI | Google Gemini (`@google/genai`) |
+| Integrations | Apollo.io, Resend, Google Sheets API |
+| Storage | Browser `localStorage`, mirrored to Google Sheets |
+
+## Project structure
 
 ```
 src/
 ├── app/
-│   ├── api/              # API endpoints
-│   │   ├── generate/     # AI email generation
-│   │   ├── send/         # Email delivery
-│   │   ├── lookup/       # Contact enrichment
-│   │   ├── discover/     # Contact discovery
-│   │   ├── sheets/       # Google Sheets operations
-│   │   ├── bookings/     # Booking management
-│   │   └── ...
-│   ├── settings/         # Configuration UI
-│   └── ...
-└── styles/               # CSS styles
+│   ├── page.tsx          # Dashboard
+│   ├── campaigns/        # Create and run campaigns
+│   ├── contacts/         # Contact table, filters, CSV
+│   ├── discover/         # Apollo search and CSV import
+│   ├── lookup/           # LinkedIn profile to message
+│   ├── bookings/         # Visit reservations
+│   ├── settings/         # Sender, demo mode, Sheets setup
+│   └── api/              # generate, send, lookup, discover, sheets, bookings
+├── components/layout/    # App shell and sidebar
+└── lib/                  # Types, seed data, data context
 ```
 
-## Configuration
-
-### Required Environment Variables
-
-Create a `.env.local` file with the following API keys:
-
-```env
-# Google Gemini (AI Message Generation)
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# Resend (Email Delivery)
-RESEND_API_KEY=your_resend_api_key_here
-RESEND_FROM_EMAIL=your-email@yourdomain.com  # Optional (requires domain verification)
-
-# Apollo.io (Contact Enrichment & Discovery)
-APOLLO_API_KEY=your_apollo_api_key_here
-
-# Google Sheets Integration
-GOOGLE_SHEET_ID=your_google_sheet_id
-BOOKING_SHEET_ID=your_booking_sheet_id
-BOOKING_FORM_TAB=Réponses au formulaire 1
-GOOGLE_SERVICE_ACCOUNT_EMAIL=your-service-account@project.iam.gserviceaccount.com
-GOOGLE_PRIVATE_KEY=your_private_key_with_newlines_escaped
-```
-
-**Note**: Do NOT commit `.env.local` to version control. Use `.env.example` as a template.
-
-## Getting Started
-
-### Installation
+## Getting started
 
 ```bash
 npm install
-# or
-yarn install
-# or
-pnpm install
-```
-
-### Development
-
-```bash
+cp .env.example .env.local   # then fill in your keys
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000). The dashboard, contacts and campaign pages work without any keys.
 
-### Build for Production
+### Environment variables
 
-```bash
-npm run build
-npm start
-```
+| Variable | Used for |
+|---|---|
+| `GEMINI_API_KEY` | Message generation |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Email sending |
+| `APOLLO_API_KEY` | Contact discovery and enrichment |
+| `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` | Pipeline sync |
+| `BOOKING_SHEET_ID`, `BOOKING_FORM_TAB` | Reservations |
 
-## Security & Best Practices
+All keys stay server-side in `.env.local`, which is gitignored.
 
-✅ **API Keys**: All sensitive credentials stored in `.env.local` (never committed)
-✅ **Environment Variables**: Server-side only; never exposed to frontend
-✅ **Demo Mode**: Built-in demo email testing without sending to real addresses
-✅ **Google Service Account**: Uses service account authentication for secure Sheet access
+## Author
 
-## Learn More
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Google Gemini API](https://ai.google.dev/)
-- [Resend Documentation](https://resend.com/docs)
-- [Apollo.io API](https://apolloio.github.io/apollo-api-docs/)
-- [Google Sheets API](https://developers.google.com/sheets/api)
-
-## Deploy on Vercel
-
-The easiest way to deploy is on the [Vercel Platform](https://vercel.com):
-
-1. Push your code to GitHub
-2. Import your repository in Vercel
-3. Configure environment variables in Vercel dashboard
-4. Deploy
-
-[Vercel Deployment Guide](https://nextjs.org/docs/app/building-your-application/deploying)
-
-## License
-
-This project is private and proprietary.
-
----
-
-**Maintainer**: Louiszhang2005-1
-**Created**: January 2026
+Built by [Louis Zhang](https://www.louiszhang.app).
